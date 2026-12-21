@@ -4,7 +4,15 @@ A mobile ground control station for a Bitcraze Crazyflie 2.x drone, communicatin
 
 Built as a final project for a Software Practical Engineering diploma.
 
-<!-- Add a screenshot of the app here, or a short GIF of the drone taking off. It is the single most valuable thing you can put in this file. -->
+<p align="center">
+  <img src="docs/media/cavebat-flight.gif" width="270" alt="CaveBat flying a full autonomous mission, sped up 8x">
+</p>
+
+<p align="center"><sub>A full mission, sped up 8x: 82 seconds in the air, started from this app. The drone follows the walls out, flies its own trail home and lands on the spot it took off from.</sub></p>
+
+| Connect | Hardware check | Mission | Flight replay |
+|---|---|---|---|
+| <img src="docs/screenshots/connect.jpg" width="190" alt="Connect screen"> | <img src="docs/screenshots/connected.jpg" width="190" alt="Connected, with the hardware checklist passed"> | <img src="docs/screenshots/mission.jpg" width="190" alt="Pre-flight checklist and mission settings"> | <img src="docs/screenshots/replay.jpg" width="190" alt="3D replay of a recorded flight with the six range sensors"> |
 
 ## What it does
 
