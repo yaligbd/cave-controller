@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { DialogProvider } from '@/contexts/DialogContext';
 import { DroneConnectionProvider } from '@/contexts/DroneConnectionContext';
+import { SERVER_ENABLED } from '@/services/CaveBatServer';
 import { loadLog } from '@/services/ErrorLog';
 import { loadPrefs } from '@/services/Prefs';
 import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
@@ -93,6 +94,9 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 function RootLayoutContent() {
   const { mode } = useTheme();
 
+  // screenOptions={{ headerShown: false }} hides the default top text header on all screens
+  const stack = <Stack screenOptions={{ headerShown: false }} />;
+
   return (
     <NavigationThemeProvider value={mode === 'day' ? DefaultTheme : DarkTheme}>
       {/* DialogProvider sits outside everything that might need to raise an
@@ -103,10 +107,10 @@ function RootLayoutContent() {
               session: a BLE link being torn down and rebuilt by a sign-in
               would be a genuinely bad idea mid-flight. It simply mounts once. */}
           <DroneConnectionProvider>
-            <AuthGate>
-              {/* screenOptions={{ headerShown: false }} hides the default top text header on all screens */}
-              <Stack screenOptions={{ headerShown: false }} />
-            </AuthGate>
+            {/* With the server off there is no sign-in: the app opens straight
+                to its screens. AuthProvider stays mounted so useAuth() keeps
+                working (it just reports no account). */}
+            {SERVER_ENABLED ? <AuthGate>{stack}</AuthGate> : stack}
           </DroneConnectionProvider>
         </AuthProvider>
       </DialogProvider>

@@ -9,7 +9,7 @@ import { useDialog } from '@/contexts/DialogContext';
 import { useDroneConnection } from '@/contexts/DroneConnectionContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { clearLog } from '@/services/ErrorLog';
-import { uploadFlights } from '@/services/CaveBatServer';
+import { SERVER_ENABLED, uploadFlights } from '@/services/CaveBatServer';
 import { deleteAllFlights, listFlights } from '@/services/FlightStore';
 import { Prefs, setPref, subscribeToPrefs } from '@/services/Prefs';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -163,7 +163,9 @@ export default function SettingsScreen() {
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
         <Text style={styles.label}>Settings</Text>
 
-        {/* ---------- ACCOUNT ---------- */}
+        {/* ---------- ACCOUNT (only while the server is switched on) ---------- */}
+        {SERVER_ENABLED && (
+        <>
         <Text style={localStyles.sectionTitle}>Account</Text>
         <Reveal index={0}>
         <Surface level="md" style={localStyles.card}>
@@ -193,6 +195,8 @@ export default function SettingsScreen() {
           />
         </Surface>
         </Reveal>
+        </>
+        )}
 
         {/* ---------- a) HARDWARE SETUP ---------- */}
         <Text style={localStyles.sectionTitle}>Hardware Setup</Text>

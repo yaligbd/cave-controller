@@ -29,6 +29,12 @@ import { Account, AuthBackend, AuthError, loadSession } from './AuthStore';
 
 const API_URL = (process.env.EXPO_PUBLIC_CAVEBAT_API_URL ?? '').replace(/\/+$/, '');
 
+// The server is switched off for now: the app opens straight to its screens
+// with no account, and flights stay on the phone only. The sign-in screens,
+// AuthContext and this file all stay as they are. Set this back to true (and
+// restart Metro) to bring back sign-in, the Account card and uploads.
+export const SERVER_ENABLED = false;
+
 // Long on purpose. A free Render service sleeps when idle and takes up to a
 // minute to wake; the first request after a quiet spell is the one that
 // wakes it, and failing that one would look like the server is down.
@@ -219,7 +225,7 @@ function toPayload(flight: UploadableFlight) {
 
 /** Sends one flight to the signed-in account. Resolves true if the server has it. Never rejects. */
 export async function uploadFlight(flight: UploadableFlight): Promise<boolean> {
-  if (!API_URL) return false;
+  if (!SERVER_ENABLED || !API_URL) return false;
   try {
     const token = await currentToken();
     if (!token) {
