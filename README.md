@@ -89,4 +89,4 @@ On stock firmware, CRTP log streaming never starts over BLE: it sits behind a co
 
 ## How it was built
 
-By Yali Gonen, with Claude Code as a coding assistant; commits it helped with say so. Every flight was flown and checked on the real drone.
+By Yali Gonen, with Claude Code as a coding assistant; commits it helped with say so. Tested in flight on the real drone.
