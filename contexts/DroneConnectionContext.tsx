@@ -487,7 +487,7 @@ export function DroneConnectionProvider({ children }: { children: React.ReactNod
   // When log data last arrived. Lets the app answer "is telemetry actually
   // flowing?" rather than assuming it is because a start command was sent.
   const lastLogDataAtRef = useRef<number>(0);
-  // Temporary diagnostic — logs at most once per block if a data packet ever
+  // Diagnostic — logs at most once per block if a data packet ever
   // decodes fewer values than the block has variables (e.g. a short/truncated
   // notification), instead of flooding on every packet.
   const warnedShortLogBlocksRef = useRef<Set<number>>(new Set());
@@ -569,16 +569,11 @@ export function DroneConnectionProvider({ children }: { children: React.ReactNod
 
   const PORT_LINKCTRL = 15;
 
-  // Log data streams continuously once a block is running — decode and store
-  // it. The per-packet [log data] log below is a TEMPORARY diagnostic added
-  // to find why no data was arriving; remove it (or the CRTP_DEBUG-style
-  // gating) once confirmed working, it will flood the console otherwise.
   // Rebuild log blocks that have vanished from the drone -- ONE AT A TIME.
   //
-  // This is the rule already written in CLAUDE.md, which the first version of
-  // this recovery broke: "Never create two log blocks back to back. Their
-  // fragments interleave and whichever block loses the race is silently
-  // destroyed, with no error anywhere."
+  // Never create two log blocks back to back: their fragments interleave and
+  // whichever block loses the race is silently destroyed, with no error
+  // anywhere. The first version of this recovery broke that rule.
   //
   // Recovery was firing delete+create+start for all three blocks back to back,
   // so the blocks it was repairing destroyed each other on the way in. The

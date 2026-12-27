@@ -18,25 +18,33 @@ Built as a final project for a Software Practical Engineering diploma.
 
 The app connects to a Crazyflie 2.x over BLE, sends flight commands, and reads back flight data. There is no PC and no Crazyradio dongle in the loop at flight time — the phone talks to the drone directly.
 
-- Plan and start a mission from the phone
-- Configure hardware and tune flight parameters live
-- Browse flight history
-- Push firmware updates over the air
+- Checks the hardware on connect: decks, custom firmware, the drone's own self-test, battery
+- Starts a mission (hover, or follow a wall on the right or left and fly home) and can abort it
+- Shows live telemetry and the six range sensors
+- Downloads the flight the drone recorded, with automatic retries, and stores it on the phone
+- Replays the flight in 3D, with the walls drawn from the range readings, or as a table of raw samples
+- Keeps a fault log that says what happened, what it means and what to do
 
 ## How it works
 
 ```
 React Native app  ──BLE──►  nRF51 radio  ──►  STM32F405  ──►  flight
    (phone)                  (Crazyflie)      (custom C firmware)
-        │
-        └──HTTPS──►  Node.js / Express / MongoDB backend
 ```
 
-**Mobile app** — React Native (Expo) with TypeScript. A context layer owns the BLE connection and the CRTP packet transport; a service layer encodes and decodes CRTP; screens cover mission planning, hardware setup, live tuning and flight history.
+**Mobile app** — React Native (Expo) with TypeScript.
+
+| Where | What it does |
+|---|---|
+| `services/CrtpService.ts` | Every byte on the wire: CRTP headers, BLE fragments and reassembly, parameter and log packets. No Bluetooth code |
+| `contexts/DroneConnectionContext.tsx` | The BLE connection, telemetry, takeoff command and flight download |
+| `services/TocCache.ts` | Disk cache of the drone's parameter catalogue |
+| `services/FlightStore.ts` | Saved flights |
+| `app/`, `components/` | Screens and the 3D replay |
 
 **Firmware** — custom C running on the drone's STM32F405, built as an out-of-tree Crazyflie app with the ARM GCC toolchain and flashed over a Crazyradio PA. It lives in its own repository: [cave_bat_firmWare](https://github.com/yaligbd/cave_bat_firmWare).
 
-**Backend** — Node.js, TypeScript, Express and MongoDB, deployed on Render.
+**Backend (retired)** — flights used to sync to a Node.js, Express and MongoDB server with a 3D replay website. That server is shut down, so the app now runs without an account and keeps flights on the phone.
 
 **Protocol** — CRTP (Crazyflie Real-Time Protocol) over BLE, across the console, parameter, command, memory and logging ports.
 
@@ -53,8 +61,10 @@ The app needs a custom Expo dev build — Expo Go cannot use BLE.
 
 ```bash
 npm install
-npx expo run:android      # or: npx expo run:ios
+npx expo run:android
 ```
+
+Tested on Android. `npm run typecheck` and `npm run lint` check the code.
 
 The drone needs the matching custom firmware flashed onto it — see [cave_bat_firmWare](https://github.com/yaligbd/cave_bat_firmWare) for how to build and flash it.
 
@@ -64,16 +74,19 @@ Working:
 
 - BLE connection and CRTP transport from the phone
 - Parameter reads and writes
-- Autonomous timed hover, commanded from the app
+- Autonomous hover and wall-following missions, commanded from the app
 - Live telemetry streaming into the app
+- Downloading and replaying a recorded flight
 
 On stock firmware, CRTP log streaming never starts over BLE: it sits behind a connection check that only reports a connected state for the radio link. The custom firmware bypasses that check, which is what makes live telemetry work here.
 
-## Notes on the BLE link
+## What was hard
 
-Two constraints shaped most of the implementation:
+- **20 bytes per packet.** The nRF51's BLE stack cannot go higher, so longer packets are split and reassembled, and long parameter names arrive cut and are matched back to their full form.
+- **Slow connections.** The drone lists its parameters and log variables one at a time, close to 900 round trips over BLE. Caching the list under the drone's own CRC cut connecting from minutes to seconds.
+- **Log blocks that vanished.** Creating two telemetry blocks back to back made their fragments interleave, and one was silently lost. The app now sets them up one at a time and rebuilds any that disappear.
+- **A link that has to be polled.** The nRF51 bridge only sends data back while the phone keeps a stream of null packets going.
 
-- BLE notifications cap out at 20 bytes, which truncates longer parameter names and requires matching them back to their full form.
-- The nRF51 BLE bridge is poll-driven — it needs a continuous stream of null packets to keep delivering data.
+## How it was built
 
-<!-- TODO: add a LICENSE file if you want this to be reusable. -->
+By Yali Gonen, with Claude Code as a coding assistant; commits it helped with say so. Every flight was flown and checked on the real drone.
