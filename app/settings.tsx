@@ -1,16 +1,13 @@
 import Header from '@/components/Header';
 import Button from '@/components/ui/Button';
-import Reveal from '@/components/ui/Reveal';
 import Screen from '@/components/ui/Screen';
 import Surface from '@/components/ui/Surface';
 import { alpha, Palette, radius, spacing, type } from '@/constants/theme';
-import { useAuth } from '@/contexts/AuthContext';
 import { useDialog } from '@/contexts/DialogContext';
 import { useDroneConnection } from '@/contexts/DroneConnectionContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { clearLog } from '@/services/ErrorLog';
-import { uploadFlights } from '@/services/CaveBatServer';
-import { deleteAllFlights, listFlights } from '@/services/FlightStore';
+import { deleteAllFlights } from '@/services/FlightStore';
 import { Prefs, setPref, subscribeToPrefs } from '@/services/Prefs';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
@@ -38,7 +35,6 @@ export default function SettingsScreen() {
 
   const [prefs, setPrefs] = useState<Prefs>({ keepFlights: true, keepErrors: true });
   useEffect(() => subscribeToPrefs(setPrefs), []);
-  const { account, signOut } = useAuth();
 
   const [tuningValues, setTuningValues] = useState<Record<string, number>>(() =>
     Object.fromEntries(TUNABLE_PARAMS.map((p) => [p.fullName, p.defaultValue]))
@@ -72,35 +68,6 @@ export default function SettingsScreen() {
     );
   };
 
-  // Sends every flight on the phone to the signed-in account. Only reads
-  // local storage, never changes it, and the server ignores a flight it
-  // already has -- so this is safe to press any number of times.
-  const [uploading, setUploading] = useState(false);
-  const handleUploadFlights = async () => {
-    if (uploading) return;
-    setUploading(true);
-    try {
-      const flights = await listFlights();
-      if (!flights.length) {
-        await dialog.notify('Nothing to upload', 'There are no flights saved on this phone.');
-        return;
-      }
-      const sent = await uploadFlights(flights);
-      const missing = flights.length - sent;
-      await dialog.notify(
-        missing ? 'Some flights were not uploaded' : 'All flights uploaded',
-        missing
-          ? `${sent} of ${flights.length} flights are on the server. The other ${missing} are still ` +
-              'only on this phone: check the internet connection and that you are signed in, then ' +
-              'try again. The log says why each one failed.'
-          : `All ${flights.length} flights on this phone are on the server. They also stay here.`,
-        { variant: missing ? 'warn' : 'info' }
-      );
-    } finally {
-      setUploading(false);
-    }
-  };
-
   const handleDeleteLog = async () => {
     const yes = await dialog.confirm(
       'Clear the fault log?',
@@ -110,15 +77,6 @@ export default function SettingsScreen() {
     if (!yes) return;
     clearLog();
     await dialog.notify('Fault log cleared', 'The log is empty.');
-  };
-
-  const handleSignOut = async () => {
-    const yes = await dialog.confirm(
-      'Sign out?',
-      'Your saved flights stay on this phone. You can sign back in at any time.',
-      { confirmLabel: 'Sign out' }
-    );
-    if (yes) await signOut();
   };
 
   const localStyles = useMemo(() => createLocalStyles(palette), [palette]);
@@ -162,37 +120,6 @@ export default function SettingsScreen() {
       <Header />
       <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxl }}>
         <Text style={styles.label}>Settings</Text>
-
-        {/* ---------- ACCOUNT ---------- */}
-        <Text style={localStyles.sectionTitle}>Account</Text>
-        <Reveal index={0}>
-        <Surface level="md" style={localStyles.card}>
-          <Text style={localStyles.cardHeading}>{account?.displayName ?? 'Not signed in'}</Text>
-          <Text style={localStyles.bodyText}>{account?.email ?? '—'}</Text>
-          <Text style={localStyles.captionText}>
-            The same account as on the website. Every new flight is saved on this phone and
-            uploaded to it. Flights saved before uploading existed go up with the button below.
-          </Text>
-          {/* Glass, and apart. These two were flat outlines stacked with no gap
-              between them, so they read as one two-tone block. The margin on
-              the first is what separates them -- Button has none of its own. */}
-          <Button
-            label={uploading ? 'Uploading…' : 'Upload all flights to server'}
-            tint={palette.accent}
-            variant="glass"
-            round="pill"
-            onPress={handleUploadFlights}
-            style={{ marginBottom: spacing.md }}
-          />
-          <Button
-            label="Sign out"
-            tint={palette.fault}
-            variant="glass"
-            round="pill"
-            onPress={handleSignOut}
-          />
-        </Surface>
-        </Reveal>
 
         {/* ---------- a) HARDWARE SETUP ---------- */}
         <Text style={localStyles.sectionTitle}>Hardware Setup</Text>
