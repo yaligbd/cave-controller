@@ -161,7 +161,7 @@ export function fragmentForBle(packet: Uint8Array, pid: number): Uint8Array[] {
   return frames;
 }
 
-// Diagnostics only — temporary, verbose hex logging for CrtpReassembler.push.
+// Diagnostics only — verbose hex logging for CrtpReassembler.push.
 // Off by default. These fire on EVERY BLE notification for the whole life of
 // the connection and build a hex string each time. Left on, they generate tens
 // of thousands of console lines within minutes, which starves the JS thread
