@@ -143,3 +143,22 @@ export function notReadyReason(notReady: number): string | null {
     default: return `Not ready (${notReady}).`;
   }
 }
+
+// Charge left in Cave Bat 2's pack: 4 Li-ion 21700 cells, not the Crazyflie's
+// LiPo. Li-ion gives most of its energy below 3.8 V, where the LiPo table in
+// Battery.ts already says "nearly empty". Resting volts; it reads low in flight.
+const LIION: [volts: number, percent: number][] = [
+  [4.18, 100], [4.06, 90], [3.96, 80], [3.86, 70], [3.77, 60], [3.67, 50], [3.59, 40], [3.51, 30], [3.42, 20], [3.27, 10], [2.9, 0],
+];
+
+export function packPercent(packVolts: number): number | null {
+  const v = packVolts / 4;
+  if (v < 2) return null; // no battery on the sensor
+  if (v >= LIION[0][0]) return 100;
+  for (let i = 1; i < LIION.length; i++) {
+    const [low, from] = LIION[i];
+    const [high, to] = LIION[i - 1];
+    if (v >= low) return Math.round(from + ((v - low) / (high - low)) * (to - from));
+  }
+  return 0;
+}

@@ -20,9 +20,8 @@ import Surface from '@/components/ui/Surface';
 import { alpha, Palette, radius, spacing, type } from '@/constants/theme';
 import { useDialog } from '@/contexts/DialogContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { lipoPercent } from '@/services/Battery';
 import {
-  HEIGHT_MAX_CM, HEIGHT_MIN_CM, isFlying, notReadyReason, stateWord, STATE, TIME_MAX_S, TIME_MIN_S,
+  HEIGHT_MAX_CM, HEIGHT_MIN_CM, isFlying, notReadyReason, packPercent, stateWord, STATE, TIME_MAX_S, TIME_MIN_S,
 } from '@/services/CaveBat2';
 import { caveBat2, useCaveBat2 } from '@/services/CaveBat2Link';
 import { Ionicons } from '@expo/vector-icons';
@@ -32,7 +31,6 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 
 const HOLD_MS = 900;
 const NUDGE = 0.2; // m/s
-const CELLS = 4;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -77,8 +75,7 @@ export default function HoverScreen() {
     wash = good ? palette.readyBg : status.state === STATE.killed || status.faults ? palette.faultBg : palette.warnBg;
   } else if (problem) [tint, wash] = [palette.warn, palette.warnBg];
 
-  const cell = status ? status.batteryV / CELLS : 0;
-  const percent = cell > 2.5 ? Math.round(lipoPercent(cell)) : null;
+  const percent = status ? packPercent(status.batteryV) : null;
 
   return (
     <Screen>
