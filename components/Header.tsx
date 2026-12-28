@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const NAV_ITEMS: { href: Href; label: string }[] = [
   { href: '/', label: 'Connect' },
+  { href: '/hover' as Href, label: 'Cave Bat 2' },
   { href: '/mission', label: 'Mission' },
   { href: '/simulator', label: 'Simulator' },
   { href: '/logs', label: 'Logs' },
